@@ -1,7 +1,8 @@
 <!DOCTYPE html>
 <html lang="th">
 <head>
-  <base target="_top">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ลงทะเบียนประวัติพนักงาน · GRAPH</title>
   <meta charset="utf-8">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@300;400;500;600;700&family=IBM+Plex+Sans+Thai:wght@300;400;500;600;700&display=swap" rel="stylesheet">
@@ -82,12 +83,12 @@
       <div class="grid">
         <div><label>แผนก / สาขา <span class="req">*</span></label>
           <select name="department" required><option value="">เลือก</option>
-            <? for (const d of departments) { ?><option><?= d ?></option><? } ?>
+            <option>บาริสต้า / หน้าร้าน</option><option>ครัว / เบเกอรี่</option><option>โรงคั่ว (Roastery)</option><option>คลังสินค้า</option><option>การตลาด</option><option>บัญชีและการเงิน</option><option>ทรัพยากรบุคคล</option><option>สำนักงาน / บริหาร</option><option>อื่นๆ</option>
           </select></div>
         <div><label>ตำแหน่ง <span class="req">*</span></label><input name="position" required></div>
         <div><label>ประเภทการจ้าง <span class="req">*</span></label>
           <select name="employmentType" required><option value="">เลือก</option>
-            <? for (const e of employmentTypes) { ?><option><?= e ?></option><? } ?>
+            <option>พนักงานประจำ</option><option>พนักงานสัญญาจ้าง</option><option>พนักงานทดลองงาน</option><option>พาร์ทไทม์</option><option>นักศึกษาฝึกงาน</option>
           </select></div>
         <div><label>วันที่เริ่มงาน <span class="req">*</span></label><input type="date" name="startDate" required></div>
       </div>
@@ -115,10 +116,11 @@
     <button onclick="location.reload()" style="letter-spacing:.02em">กรอกข้อมูลคนถัดไป</button>
   </div>
 
-  <footer><?= companyName ?></footer>
+  <footer>GRAPH</footer>
 </div>
 
 <script>
+  const API_URL = 'https://script.google.com/macros/s/AKfycbwm7uy_1mr7xRazbZ8fVkiSTMvnrbbWPrRoEbU2GwIIjQJcpfQw3v5Had8oyPGXdOI2/exec';
   const form = document.getElementById('f');
   const btn = document.getElementById('btn');
   const msg = document.getElementById('msg');
@@ -138,18 +140,19 @@
     }
     const data = Object.fromEntries(new FormData(form).entries());
     btn.disabled = true; btn.textContent = 'กำลังบันทึก...';
-    google.script.run
-      .withSuccessHandler(function (text) {
+    fetch(API_URL, { method: 'POST', body: JSON.stringify(data) })
+      .then(function (r) { return r.json(); })
+      .then(function (res) {
+        if (!res.ok) throw new Error(res.error);
         form.style.display = 'none';
-        document.getElementById('doneText').textContent = text;
+        document.getElementById('doneText').textContent = res.message;
         document.getElementById('done').style.display = 'block';
         window.scrollTo(0, 0);
       })
-      .withFailureHandler(function (err) {
+      .catch(function (err) {
         btn.disabled = false; btn.innerHTML = 'SUBMIT · <span style="letter-spacing:0">ส่งข้อมูล</span>';
-        showError(err.message || 'เกิดข้อผิดพลาด กรุณาลองใหม่');
-      })
-      .submitForm(data);
+        showError((err && err.message && !/fetch|JSON/i.test(err.message)) ? err.message : 'ส่งข้อมูลไม่สำเร็จ กรุณาตรวจสอบอินเทอร์เน็ตแล้วลองใหม่');
+      });
   });
 </script>
 </body>

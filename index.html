@@ -30,7 +30,8 @@
     input, select, textarea { width:100%; padding:11px 12px; border:1px solid var(--line); border-radius:0; font:inherit; background:var(--paper); color:var(--ink); -webkit-appearance:none; appearance:none; }
     select { background-image:linear-gradient(45deg,transparent 50%,var(--ink) 50%),linear-gradient(135deg,var(--ink) 50%,transparent 50%); background-position:calc(100% - 18px) 50%,calc(100% - 13px) 50%; background-size:5px 5px; background-repeat:no-repeat; padding-right:34px; }
     input:focus, select:focus, textarea:focus { outline:none; border-color:var(--ink); box-shadow:inset 0 0 0 1px var(--ink); }
-    textarea { resize:vertical; min-height:76px; }
+    textarea { resize:vertical; min-height:60px; }
+    select:disabled { background-color:#f7f6f3; color:var(--muted); }
     .consent { display:flex; gap:10px; align-items:flex-start; font-size:13px; font-weight:400; color:var(--muted); line-height:1.6; }
     .consent input { width:16px; height:16px; margin-top:3px; flex:none; -webkit-appearance:checkbox; appearance:auto; accent-color:var(--ink); }
     button { width:100%; padding:15px; background:var(--ink); color:var(--paper); border:1px solid var(--ink); border-radius:0; font-family:'IBM Plex Sans','IBM Plex Sans Thai',sans-serif; font-weight:600; font-size:14px; letter-spacing:.2em; cursor:pointer; transition:background .15s,color .15s; }
@@ -74,7 +75,11 @@
         <div><label>วันเกิด</label><input type="date" name="birthDate"></div>
         <div><label>เบอร์โทรศัพท์ <span class="req">*</span></label><input type="tel" name="phone" inputmode="numeric" pattern="0[0-9]{8,9}" placeholder="0812345678" required></div>
         <div><label>อีเมล</label><input type="email" name="email" placeholder="name@example.com"></div>
-        <div class="full"><label>ที่อยู่ปัจจุบัน</label><textarea name="address"></textarea></div>
+        <div class="full"><label>ที่อยู่ปัจจุบัน (บ้านเลขที่ / หมู่ / ซอย / ถนน)</label><textarea name="address" rows="2"></textarea></div>
+        <div><label>จังหวัด</label><select name="province" id="province" disabled><option value="">กำลังโหลด...</option></select></div>
+        <div><label>อำเภอ / เขต</label><select name="district" id="district" disabled><option value="">เลือกจังหวัดก่อน</option></select></div>
+        <div><label>ตำบล / แขวง</label><select name="subdistrict" id="subdistrict" disabled><option value="">เลือกอำเภอก่อน</option></select></div>
+        <div><label>รหัสไปรษณีย์</label><input name="postcode" id="postcode" inputmode="numeric" maxlength="5" pattern="[0-9]{5}" placeholder="ขึ้นอัตโนมัติ"></div>
       </div>
     </fieldset>
 
@@ -133,6 +138,7 @@
     if (!form.checkValidity()) {
       const bad = form.querySelector(':invalid');
       if (bad && bad.id === 'consent') showError('กรุณายืนยันความถูกต้องและให้ความยินยอม');
+      else if (bad && bad.id === 'postcode') showError('รหัสไปรษณีย์ต้องเป็นตัวเลข 5 หลัก');
       else if (bad && bad.type === 'tel') showError('กรุณากรอกเบอร์โทรเป็นตัวเลข 9-10 หลัก ขึ้นต้นด้วย 0');
       else showError('กรุณากรอกข้อมูลที่มีเครื่องหมาย * ให้ครบและถูกต้อง');
       if (bad) { bad.closest('fieldset,label').scrollIntoView({behavior:'smooth',block:'center'}); if (bad.type !== 'radio') bad.focus(); }
@@ -154,6 +160,58 @@
         showError((err && err.message && !/fetch|JSON/i.test(err.message)) ? err.message : 'ส่งข้อมูลไม่สำเร็จ กรุณาตรวจสอบอินเทอร์เน็ตแล้วลองใหม่');
       });
   });
+  // ---------- ที่อยู่: จังหวัด > อำเภอ > ตำบล > รหัสไปรษณีย์ ----------
+  (function () {
+    const BASE = 'https://cdn.jsdelivr.net/gh/kongvut/thai-province-data@master/api/latest/';
+    const pSel = document.getElementById('province');
+    const dSel = document.getElementById('district');
+    const sSel = document.getElementById('subdistrict');
+    const zip = document.getElementById('postcode');
+    let districts = [], subs = [];
+    const th = (a, b) => a.name.th.localeCompare(b.name.th, 'th');
+    const live = x => !x.deleted_at;
+
+    function fill(sel, items, placeholder) {
+      sel.innerHTML = '<option value="">' + placeholder + '</option>' +
+        items.map(x => '<option value="' + x.name.th + '" data-id="' + x.id + '"' +
+          (x.zip_code ? ' data-zip="' + x.zip_code + '"' : '') + '>' + x.name.th + '</option>').join('');
+      sel.disabled = items.length === 0;
+    }
+    const selId = sel => { const o = sel.options[sel.selectedIndex]; return o ? Number(o.dataset.id) : null; };
+
+    function toTextInputs() { // ถ้าโหลดข้อมูลไม่ได้ ให้พิมพ์เองแทน
+      [pSel, dSel, sSel].forEach(function (sel) {
+        const input = document.createElement('input');
+        input.name = sel.name; input.id = sel.id;
+        sel.replaceWith(input);
+      });
+      zip.placeholder = '';
+    }
+
+    Promise.all(['province', 'district', 'sub_district'].map(f => fetch(BASE + f + '.json').then(r => {
+      if (!r.ok) throw new Error(r.status); return r.json();
+    })))
+      .then(function ([provinces, d, s]) {
+        districts = d.filter(live); subs = s.filter(live);
+        fill(pSel, provinces.filter(live).sort(th), 'เลือกจังหวัด');
+      })
+      .catch(toTextInputs);
+
+    pSel.addEventListener('change', function () {
+      const id = selId(pSel);
+      fill(dSel, id ? districts.filter(x => x.province_id === id).sort(th) : [], id ? 'เลือกอำเภอ / เขต' : 'เลือกจังหวัดก่อน');
+      fill(sSel, [], 'เลือกอำเภอก่อน'); zip.value = '';
+    });
+    dSel.addEventListener('change', function () {
+      const id = selId(dSel);
+      fill(sSel, id ? subs.filter(x => x.district_id === id).sort(th) : [], id ? 'เลือกตำบล / แขวง' : 'เลือกอำเภอก่อน');
+      zip.value = '';
+    });
+    sSel.addEventListener('change', function () {
+      const o = sSel.options[sSel.selectedIndex];
+      zip.value = (o && o.dataset.zip) || '';
+    });
+  })();
 </script>
 </body>
 </html>

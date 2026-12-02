@@ -45,6 +45,11 @@
     .done button { width:auto; padding:12px 28px; margin-top:20px; }
     footer { text-align:center; font-family:'IBM Plex Sans','IBM Plex Sans Thai',sans-serif; font-size:11px; letter-spacing:.3em; color:var(--muted); margin-top:20px; }
     @media (max-width:560px) { .logos img { width:40px; height:40px; } .logos { gap:6px; } .grid { grid-template-columns:1fr; } header { padding:28px 20px 22px; } form, .done { padding:24px 20px; } .wordmark { font-size:32px; } }
+    .upload { display:block; border:1px dashed #a9a59c; padding:18px; text-align:center; cursor:pointer; font-size:14px; color:var(--muted); font-weight:400; margin:0; }
+    .upload:hover { border-color:var(--ink); color:var(--ink); }
+    .upload input { position:absolute; opacity:0; width:1px; height:1px; }
+    .upload img { display:none; max-width:100%; max-height:220px; margin:12px auto 0; }
+    .upload.has-file { border-style:solid; border-color:var(--ink); color:var(--ink); }
   </style>
 </head>
 <body>
@@ -100,6 +105,22 @@
     </fieldset>
 
     <fieldset>
+      <legend>Bank <span>บัญชีธนาคารสำหรับรับเงินเดือน</span></legend>
+      <div class="grid">
+        <div><label>ธนาคาร <span class="req">*</span></label>
+          <select name="bankName" required><option value="">เลือก</option><option>ธนาคารกสิกรไทย</option><option>ธนาคารไทยพาณิชย์</option><option>ธนาคารกรุงเทพ</option><option>ธนาคารกรุงไทย</option><option>ธนาคารกรุงศรีอยุธยา</option><option>ธนาคารทหารไทยธนชาต (ttb)</option><option>ธนาคารออมสิน</option><option>ธนาคารเพื่อการเกษตรและสหกรณ์การเกษตร (ธ.ก.ส.)</option><option>ธนาคารยูโอบี</option><option>ธนาคารซีไอเอ็มบี ไทย</option><option>ธนาคารเกียรตินาคินภัทร</option><option>ธนาคารแลนด์ แอนด์ เฮ้าส์</option><option>ธนาคารอาคารสงเคราะห์</option><option>อื่นๆ</option></select></div>
+        <div><label>เลขที่บัญชี <span class="req">*</span></label><input name="bankAccount" id="bankAccount" inputmode="numeric" pattern="[0-9]{10,15}" placeholder="ตัวเลขเท่านั้น ไม่ต้องใส่ขีด" required></div>
+        <div class="full"><label>ชื่อบัญชี <span class="req">*</span></label><input name="bankAccountName" placeholder="ตรงกับหน้าบุ๊คแบงก์" required></div>
+        <div class="full"><label>รูปหน้าบุ๊คแบงก์ <span class="req">*</span></label>
+          <label class="upload" id="uploadBox">
+            <input type="file" id="bookbank" accept="image/*,application/pdf" required>
+            <span id="uploadText">แตะเพื่อถ่ายรูปหรือเลือกไฟล์ (รูปภาพ หรือ PDF ไม่เกิน 5 MB)</span>
+            <img id="uploadPreview" alt="">
+          </label></div>
+      </div>
+    </fieldset>
+
+    <fieldset>
       <legend>Emergency <span>ผู้ติดต่อกรณีฉุกเฉิน</span></legend>
       <div class="grid">
         <div><label>ชื่อ-นามสกุล / ความสัมพันธ์</label><input name="emergencyName" placeholder="เช่น สมศรี ใจดี (มารดา)"></div>
@@ -130,6 +151,50 @@
   const btn = document.getElementById('btn');
   const msg = document.getElementById('msg');
 
+  // ---------- บุ๊คแบงก์ ----------
+  const fileInput = document.getElementById('bookbank');
+  const uploadBox = document.getElementById('uploadBox');
+  const uploadText = document.getElementById('uploadText');
+  const uploadPreview = document.getElementById('uploadPreview');
+  const MAX_BYTES = 5 * 1024 * 1024;
+
+  document.getElementById('bankAccount').addEventListener('input', function () {
+    this.value = this.value.replace(/[^0-9]/g, '');
+  });
+
+  fileInput.addEventListener('change', function () {
+    const f = fileInput.files[0];
+    uploadPreview.style.display = 'none';
+    if (!f) { uploadBox.classList.remove('has-file'); uploadText.textContent = 'แตะเพื่อถ่ายรูปหรือเลือกไฟล์ (รูปภาพ หรือ PDF ไม่เกิน 5 MB)'; return; }
+    uploadBox.classList.add('has-file');
+    uploadText.textContent = '✓ ' + f.name + ' (แตะเพื่อเปลี่ยนไฟล์)';
+    if (f.type.indexOf('image/') === 0) { uploadPreview.src = URL.createObjectURL(f); uploadPreview.style.display = 'block'; }
+  });
+
+  // ย่อรูปให้ไม่เกิน 1600px เพื่อให้ส่งเร็ว
+  function readFile(f) {
+    return new Promise(function (resolve, reject) {
+      if (f.type.indexOf('image/') === 0 && f.type !== 'image/gif') {
+        const img = new Image();
+        img.onload = function () {
+          const scale = Math.min(1, 1600 / Math.max(img.width, img.height));
+          const c = document.createElement('canvas');
+          c.width = Math.round(img.width * scale); c.height = Math.round(img.height * scale);
+          c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+          resolve({ name: f.name.replace(/\.[^.]+$/, '') + '.jpg', type: 'image/jpeg', data: c.toDataURL('image/jpeg', 0.85).split(',')[1] });
+        };
+        img.onerror = function () { reject(new Error('เปิดไฟล์รูปไม่ได้ กรุณาเลือกไฟล์ใหม่')); };
+        img.src = URL.createObjectURL(f);
+      } else {
+        if (f.size > MAX_BYTES) return reject(new Error('ไฟล์ใหญ่เกิน 5 MB กรุณาเลือกไฟล์ที่เล็กลง'));
+        const r = new FileReader();
+        r.onload = function () { resolve({ name: f.name, type: f.type || 'application/pdf', data: String(r.result).split(',')[1] }); };
+        r.onerror = function () { reject(new Error('อ่านไฟล์ไม่ได้ กรุณาเลือกไฟล์ใหม่')); };
+        r.readAsDataURL(f);
+      }
+    });
+  }
+
   function showError(text) { msg.textContent = text; msg.className = 'msg error'; }
 
   form.addEventListener('submit', function (e) {
@@ -138,15 +203,21 @@
     if (!form.checkValidity()) {
       const bad = form.querySelector(':invalid');
       if (bad && bad.id === 'consent') showError('กรุณายืนยันความถูกต้องและให้ความยินยอม');
+      else if (bad && bad.id === 'bookbank') showError('กรุณาแนบรูปหน้าบุ๊คแบงก์');
+      else if (bad && bad.id === 'bankAccount') showError('เลขที่บัญชีต้องเป็นตัวเลข 10-15 หลัก');
       else if (bad && bad.id === 'postcode') showError('รหัสไปรษณีย์ต้องเป็นตัวเลข 5 หลัก');
       else if (bad && bad.type === 'tel') showError('กรุณากรอกเบอร์โทรเป็นตัวเลข 9-10 หลัก ขึ้นต้นด้วย 0');
       else showError('กรุณากรอกข้อมูลที่มีเครื่องหมาย * ให้ครบและถูกต้อง');
-      if (bad) { bad.closest('fieldset,label').scrollIntoView({behavior:'smooth',block:'center'}); if (bad.type !== 'radio') bad.focus(); }
+      if (bad) { (bad.closest('.upload') || bad.closest('fieldset,label')).scrollIntoView({behavior:'smooth',block:'center'}); if (bad.type !== 'radio') bad.focus(); }
       return;
     }
     const data = Object.fromEntries(new FormData(form).entries());
     btn.disabled = true; btn.textContent = 'กำลังบันทึก...';
-    fetch(API_URL, { method: 'POST', body: JSON.stringify(data) })
+    readFile(fileInput.files[0])
+      .then(function (file) {
+        data.bookbankFile = file;
+        return fetch(API_URL, { method: 'POST', body: JSON.stringify(data) });
+      })
       .then(function (r) { return r.json(); })
       .then(function (res) {
         if (!res.ok) throw new Error(res.error);

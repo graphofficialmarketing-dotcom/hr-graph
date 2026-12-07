@@ -109,7 +109,7 @@
       <div class="grid">
         <div><label>ธนาคาร <span class="req">*</span></label>
           <select name="bankName" required><option value="">เลือก</option><option>ธนาคารกสิกรไทย</option><option>ธนาคารไทยพาณิชย์</option><option>ธนาคารกรุงเทพ</option><option>ธนาคารกรุงไทย</option><option>ธนาคารกรุงศรีอยุธยา</option><option>ธนาคารทหารไทยธนชาต (ttb)</option><option>ธนาคารออมสิน</option><option>ธนาคารเพื่อการเกษตรและสหกรณ์การเกษตร (ธ.ก.ส.)</option><option>ธนาคารยูโอบี</option><option>ธนาคารซีไอเอ็มบี ไทย</option><option>ธนาคารเกียรตินาคินภัทร</option><option>ธนาคารแลนด์ แอนด์ เฮ้าส์</option><option>ธนาคารอาคารสงเคราะห์</option><option>อื่นๆ</option></select></div>
-        <div><label>เลขที่บัญชี <span class="req">*</span></label><input name="bankAccount" id="bankAccount" inputmode="numeric" pattern="[0-9]{10,15}" placeholder="ตัวเลขเท่านั้น ไม่ต้องใส่ขีด" required></div>
+        <div><label>เลขที่บัญชี <span class="req">*</span></label><input name="bankAccount" id="bankAccount" inputmode="numeric" pattern="[0-9-]+" placeholder="เช่น 123-4-56789-0" required></div>
         <div class="full"><label>ชื่อบัญชี <span class="req">*</span></label><input name="bankAccountName" placeholder="ตรงกับหน้าบุ๊คแบงก์" required></div>
         <div class="full"><label>รูปหน้าบุ๊คแบงก์ <span class="req">*</span></label>
           <label class="upload" id="uploadBox">
@@ -158,8 +158,12 @@
   const uploadPreview = document.getElementById('uploadPreview');
   const MAX_BYTES = 5 * 1024 * 1024;
 
-  document.getElementById('bankAccount').addEventListener('input', function () {
-    this.value = this.value.replace(/[^0-9]/g, '');
+  // เลขที่บัญชี: พิมพ์ได้ทั้งตัวเลขและขีด (-)
+  const acct = document.getElementById('bankAccount');
+  acct.addEventListener('input', function () {
+    this.value = this.value.replace(/[^0-9-]/g, '');
+    const digits = this.value.replace(/-/g, '').length;
+    this.setCustomValidity(digits >= 10 && digits <= 15 ? '' : 'invalid');
   });
 
   fileInput.addEventListener('change', function () {

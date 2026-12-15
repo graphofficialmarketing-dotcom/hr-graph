@@ -76,10 +76,11 @@
       <h3>บัญชีรับเงินเดือน</h3><dl class="big" id="bank"></dl><div id="file"></div>
       <h3>ข้อมูลการทำงาน</h3><dl id="work"></dl>
       <h3>ข้อมูลส่วนตัว</h3><dl id="person"></dl>
-      <h3>ผู้อนุมัติกรอก</h3>
+      <h3>ผู้อนุมัติเลือก</h3>
       <div class="grid" style="margin-top:16px">
         <div><label for="dept">แผนก / สาขา *</label><select id="dept"><option value="">เลือก</option></select></div>
-        <div><label for="pos">ตำแหน่ง *</label><input id="pos" maxlength="100" autocomplete="off"></div>
+<div><label for="pos">ตำแหน่ง *</label><select id="pos"><option value="">เลือก</option></select></div>
+        <div class="full"><label for="type">ประเภทการจ้าง *</label><select id="type"><option value="">เลือก</option></select></div>
       </div>
       <label class="consent"><input type="checkbox" id="chk"> ตรวจแล้วว่าเป็นพนักงานใหม่จริง และชื่อกับเลขที่บัญชีตรงกับหน้าบุ๊คแบงก์</label>
       <div class="two"><button class="ghost" id="no" type="button">ไม่อนุมัติ</button><button id="yes" type="button" disabled>อนุมัติ</button></div>
@@ -120,13 +121,14 @@
     const f = q.fields;
     $('name').textContent = f[2][1] + f[3][1] + ' ' + f[4][1];
     $('sub').textContent = 'รหัส ' + f[1][1] + ' · ส่งเมื่อ ' + f[0][1];
-    list($('bank'), f.slice(20, 23)); list($('work'), f.slice(9, 13)); list($('person'), f.slice(5, 9).concat(f.slice(13, 20)));
-    $('dept').append(...q.departments.map(d => new Option(d, d)));
+    list($('bank'), f.slice(20, 23)); list($('work'), [f[12]]); list($('person'), f.slice(5, 9).concat(f.slice(13, 20)));
+    [['dept', q.departments], ['pos', q.positions], ['type', q.types]].forEach(x => $(x[0]).append(...x[1].map(d => new Option(d, d))));
+    if (q.types.includes(f[11][1])) $('type').value = f[11][1];
     showFile(q.file); $('state').hidden = true; $('req').hidden = false;
   }).catch(e => finish(why(e)));
 
-  const ready = () => { $('yes').disabled = !($('chk').checked && $('dept').value && $('pos').value.trim()); };
-  $('chk').onchange = $('dept').onchange = $('pos').oninput = ready;
+  const ready = () => { $('yes').disabled = !($('chk').checked && $('dept').value && $('pos').value && $('type').value); };
+  $('chk').onchange = $('dept').onchange = $('pos').onchange = $('type').onchange = ready;
   $('no').onclick = () => { $('why').hidden = false; $('reason').focus(); };
   function decide(body, b, label) {
     const all = [$('yes'), $('no'), $('send')];
@@ -136,7 +138,7 @@
       $('msg').textContent = why(e); $('msg').className = 'msg error';
     });
   }
-  $('yes').onclick = () => decide({ decision: 'approve', department: $('dept').value, position: $('pos').value.trim() }, $('yes'), 'อนุมัติ');
+  $('yes').onclick = () => decide({ decision: 'approve', department: $('dept').value, position: $('pos').value, employmentType: $('type').value }, $('yes'), 'อนุมัติ');
   $('send').onclick = function () {
     const r = $('reason').value.trim();
     if (!r) { $('msg').textContent = 'กรุณาใส่เหตุผลที่ไม่อนุมัติ'; $('msg').className = 'msg error'; return; }

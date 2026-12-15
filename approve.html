@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <meta name="referrer" content="no-referrer">
+  <title>อนุมัติพนักงานใหม่ · GRAPH</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@300;400;500;600;700&family=IBM+Plex+Sans+Thai:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root { --ink:#111; --paper:#fff; --bg:#f4f3f0; --line:#d9d7d2; --muted:#77736b; --error:#b3261e; }
+    * { box-sizing:border-box; }
+    body { margin:0; font-family:'IBM Plex Sans','IBM Plex Sans Thai',sans-serif; background:var(--bg); color:var(--ink); font-size:16px; font-weight:400; }
+    .wrap { max-width:680px; margin:0 auto; padding:32px 16px 56px; }
+
+    header { background:var(--ink); color:var(--paper); padding:36px 32px 28px; text-align:center; }
+    .logos { display:flex; flex-wrap:wrap; justify-content:center; gap:8px; margin:0 auto 20px; }
+    .logos img { width:48px; height:48px; object-fit:cover; display:block; outline:1px solid #2e2e2e; }
+    .wordmark { font-family:'IBM Plex Sans','IBM Plex Sans Thai',sans-serif; font-weight:800; font-size:40px; letter-spacing:.28em; margin:0 0 14px; padding-left:.28em; }
+    header h1 { margin:0; font-weight:500; font-size:18px; }
+    header p { margin:6px 0 0; font-size:13px; font-weight:300; color:#bdbab3; letter-spacing:.04em; }
+
+    form, .done { background:var(--paper); border:1px solid var(--line); border-top:none; padding:32px; }
+    fieldset { border:none; padding:0; margin:0 0 32px; }
+    legend { font-family:'IBM Plex Sans','IBM Plex Sans Thai',sans-serif; font-weight:600; font-size:12px; letter-spacing:.22em; text-transform:uppercase; width:100%; padding-bottom:10px; border-bottom:1px solid var(--ink); margin-bottom:20px; }
+    legend span { font-family:'IBM Plex Sans Thai',sans-serif; letter-spacing:.02em; text-transform:none; font-weight:500; font-size:14px; color:var(--muted); margin-left:8px; }
+    .grid { display:grid; grid-template-columns:1fr 1fr; gap:18px 20px; }
+    .full { grid-column:1 / -1; }
+    label { display:block; font-size:13px; font-weight:500; margin-bottom:6px; color:#3a3833; }
+    .req { color:var(--ink); }
+    input, select, textarea { width:100%; padding:11px 12px; border:1px solid var(--line); border-radius:0; font:inherit; background:var(--paper); color:var(--ink); -webkit-appearance:none; appearance:none; }
+    select { background-image:linear-gradient(45deg,transparent 50%,var(--ink) 50%),linear-gradient(135deg,var(--ink) 50%,transparent 50%); background-position:calc(100% - 18px) 50%,calc(100% - 13px) 50%; background-size:5px 5px; background-repeat:no-repeat; padding-right:34px; }
+    input:focus, select:focus, textarea:focus { outline:none; border-color:var(--ink); box-shadow:inset 0 0 0 1px var(--ink); }
+    textarea { resize:vertical; min-height:60px; }
+    select:disabled { background-color:#f7f6f3; color:var(--muted); }
+    .consent { display:flex; gap:10px; align-items:flex-start; font-size:13px; font-weight:400; color:var(--muted); line-height:1.6; }
+    .consent input { width:16px; height:16px; margin-top:3px; flex:none; -webkit-appearance:checkbox; appearance:auto; accent-color:var(--ink); }
+    button { width:100%; padding:15px; background:var(--ink); color:var(--paper); border:1px solid var(--ink); border-radius:0; font-family:'IBM Plex Sans','IBM Plex Sans Thai',sans-serif; font-weight:600; font-size:14px; letter-spacing:.2em; cursor:pointer; transition:background .15s,color .15s; }
+    button:hover { background:var(--paper); color:var(--ink); }
+    button:disabled { opacity:.5; cursor:wait; }
+    .msg { margin-top:14px; padding:12px 14px; display:none; font-size:14px; }
+    .msg.error { display:block; border-left:3px solid var(--error); background:#fbf1f0; color:var(--error); }
+    .done { text-align:center; display:none; padding:56px 32px; }
+    .done .mark { width:56px; height:56px; border:1px solid var(--ink); border-radius:50%; display:flex; align-items:center; justify-content:center; margin:0 auto 18px; font-size:24px; }
+    .done h2 { font-weight:500; font-size:20px; margin:0 0 6px; }
+    .done button { width:auto; padding:12px 28px; margin-top:20px; }
+    footer { text-align:center; font-family:'IBM Plex Sans','IBM Plex Sans Thai',sans-serif; font-size:11px; letter-spacing:.3em; color:var(--muted); margin-top:20px; }
+    @media (max-width:560px) { .logos img { width:40px; height:40px; } .logos { gap:6px; } .grid { grid-template-columns:1fr; } header { padding:28px 20px 22px; } form, .done { padding:24px 20px; } .wordmark { font-size:32px; } }
+    .upload { display:block; border:1px dashed #a9a59c; padding:18px; text-align:center; cursor:pointer; font-size:14px; color:var(--muted); font-weight:400; margin:0; }
+    .upload:hover { border-color:var(--ink); color:var(--ink); }
+    .upload input { position:absolute; opacity:0; width:1px; height:1px; }
+    .upload img { display:none; max-width:100%; max-height:220px; margin:12px auto 0; }
+    .upload.has-file { border-style:solid; border-color:var(--ink); color:var(--ink); }
+  
+    .box { background:var(--paper); border:1px solid var(--line); border-top:none; padding:32px; }
+    [hidden] { display:none !important; }
+    h2 { font-size:22px; font-weight:600; margin:0 0 4px; } .sub { color:var(--muted); margin:0 0 24px; }
+    h3 { font-size:15px; margin:28px 0 0; padding-bottom:8px; border-bottom:1px solid var(--ink); }
+    dl { margin:0; } dl div { display:grid; grid-template-columns:11em 1fr; gap:12px; padding:10px 0; border-bottom:1px solid var(--line); }
+    dt { color:var(--muted); font-size:14px; } dd { margin:0; overflow-wrap:anywhere; } .big dd { font-size:20px; font-weight:600; }
+    .book { max-width:100%; display:block; margin:16px 0; border:1px solid var(--line); } .pdf { display:inline-block; margin:16px 0; color:var(--ink); }
+    .consent { color:var(--ink); font-size:15px; margin:20px 0; } .two { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+    button { letter-spacing:.02em; font-size:16px; } .ghost { background:var(--paper); color:var(--error); border-color:var(--error); } .ghost:hover { background:var(--error); color:#fff; }
+    button:disabled { cursor:not-allowed; } #why { margin-top:16px; } #why textarea { margin-bottom:12px; } .center { text-align:center; padding:24px 0; }
+    @media (max-width:560px) { .box { padding:24px 20px; } dl div { grid-template-columns:1fr; gap:0; } }
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <header><div class="wordmark">GRAPH</div><h1>อนุมัติพนักงานใหม่</h1></header>
+  <main class="box">
+    <p class="center" id="state" role="status">กำลังโหลดข้อมูล</p>
+    <div id="req" hidden>
+      <h2 id="name"></h2><p class="sub" id="sub"></p>
+      <h3>บัญชีรับเงินเดือน</h3><dl class="big" id="bank"></dl><div id="file"></div>
+      <h3>ข้อมูลการทำงาน</h3><dl id="work"></dl>
+      <h3>ข้อมูลส่วนตัว</h3><dl id="person"></dl>
+      <h3>ผู้อนุมัติกรอก</h3>
+      <div class="grid" style="margin-top:16px">
+        <div><label for="dept">แผนก / สาขา *</label><select id="dept"><option value="">เลือก</option></select></div>
+        <div><label for="pos">ตำแหน่ง *</label><input id="pos" maxlength="100" autocomplete="off"></div>
+      </div>
+      <label class="consent"><input type="checkbox" id="chk"> ตรวจแล้วว่าเป็นพนักงานใหม่จริง และชื่อกับเลขที่บัญชีตรงกับหน้าบุ๊คแบงก์</label>
+      <div class="two"><button class="ghost" id="no" type="button">ไม่อนุมัติ</button><button id="yes" type="button" disabled>อนุมัติ</button></div>
+      <div id="why" hidden><label for="reason">เหตุผล (พนักงานที่ใส่อีเมลไว้จะเห็นข้อความนี้)</label><textarea id="reason" rows="3" maxlength="500"></textarea><button class="ghost" id="send" type="button">ยืนยันไม่อนุมัติ</button></div>
+      <div class="msg" id="msg" role="alert"></div>
+    </div>
+  </main>
+  <footer>GRAPH</footer>
+</div>
+<script>
+  const API_URL = 'https://script.google.com/macros/s/AKfycbwm7uy_1mr7xRazbZ8fVkiSTMvnrbbWPrRoEbU2GwIIjQJcpfQw3v5Had8oyPGXdOI2/exec';
+  const $ = id => document.getElementById(id);
+  const token = location.hash.slice(1);
+  const call = body => fetch(API_URL, { method: 'POST', body: JSON.stringify(Object.assign({ token: token }, body)) })
+    .then(r => r.json()).then(r => { if (!r.ok) { const e = new Error(r.error); e.known = true; throw e; } return r; });
+  const why = e => e.known ? e.message : 'เชื่อมต่อไม่สำเร็จ กรุณาตรวจอินเทอร์เน็ตแล้วลองใหม่';
+  const finish = text => { $('req').hidden = true; $('state').hidden = false; $('state').textContent = text; scrollTo(0, 0); };
+  function list(el, rows) {
+    rows.forEach(function (r) {
+      if (!r[1]) return;
+      const d = document.createElement('div'), t = document.createElement('dt'), v = document.createElement('dd');
+      t.textContent = r[0]; v.textContent = r[1]; d.append(t, v); el.append(d);
+    });
+  }
+  function showFile(f) {
+    const box = $('file');
+    if (!f || !/^(image\/(jpeg|png|webp|gif|heic|heif)|application\/pdf)$/.test(f.type)) { box.className = 'msg error'; box.textContent = 'เปิดรูปหน้าบุ๊คแบงก์ไม่ได้ กรุณาขอให้ฝ่ายบุคคลตรวจก่อนอนุมัติ'; return; }
+    const bytes = Uint8Array.from(atob(f.data), c => c.charCodeAt(0)), url = URL.createObjectURL(new Blob([bytes], { type: f.type }));
+    const a = document.createElement('a'); a.href = url; a.target = '_blank'; a.rel = 'noopener';
+    if (f.type === 'application/pdf') { a.className = 'pdf'; a.textContent = 'เปิดหน้าบุ๊คแบงก์ (PDF)'; }
+    else { const i = new Image(); i.className = 'book'; i.alt = 'รูปหน้าบุ๊คแบงก์'; i.src = url; a.append(i); }
+    box.append(a);
+  }
+  if (!token) finish('กรุณาเปิดหน้านี้จากลิงก์ในอีเมล');
+  else call({ action: 'view' }).then(function (res) {
+    const q = res.request;
+    if (q.status !== 'รออนุมัติ') return finish('คำขอนี้ดำเนินการแล้ว: ' + q.status + (q.decidedAt ? ' เมื่อ ' + q.decidedAt : ''));
+    const f = q.fields;
+    $('name').textContent = f[2][1] + f[3][1] + ' ' + f[4][1];
+    $('sub').textContent = 'รหัส ' + f[1][1] + ' · ส่งเมื่อ ' + f[0][1];
+    list($('bank'), f.slice(20, 23)); list($('work'), f.slice(9, 13)); list($('person'), f.slice(5, 9).concat(f.slice(13, 20)));
+    $('dept').append(...q.departments.map(d => new Option(d, d)));
+    showFile(q.file); $('state').hidden = true; $('req').hidden = false;
+  }).catch(e => finish(why(e)));
+
+  const ready = () => { $('yes').disabled = !($('chk').checked && $('dept').value && $('pos').value.trim()); };
+  $('chk').onchange = $('dept').onchange = $('pos').oninput = ready;
+  $('no').onclick = () => { $('why').hidden = false; $('reason').focus(); };
+  function decide(body, b, label) {
+    const all = [$('yes'), $('no'), $('send')];
+    $('msg').className = 'msg'; all.forEach(x => { x.disabled = true; }); b.textContent = 'กำลังบันทึก';
+    call(Object.assign({ action: 'decide' }, body)).then(r => finish(r.message)).catch(function (e) {
+      $('no').disabled = $('send').disabled = false; ready(); b.textContent = label;
+      $('msg').textContent = why(e); $('msg').className = 'msg error';
+    });
+  }
+  $('yes').onclick = () => decide({ decision: 'approve', department: $('dept').value, position: $('pos').value.trim() }, $('yes'), 'อนุมัติ');
+  $('send').onclick = function () {
+    const r = $('reason').value.trim();
+    if (!r) { $('msg').textContent = 'กรุณาใส่เหตุผลที่ไม่อนุมัติ'; $('msg').className = 'msg error'; return; }
+    decide({ decision: 'reject', reason: r }, $('send'), 'ยืนยันไม่อนุมัติ');
+  };
+</script>
+</body>
+</html>
